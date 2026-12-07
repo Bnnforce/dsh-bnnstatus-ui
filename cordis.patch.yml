@@ -1,0 +1,8 @@
+# dsh-bnnstatus-ui 的 bundle patch
+#
+# 状态中心：跨插件观测面板。独立插件，永远开着。
+# 只读 —— 只看不写，不碰任何业务数据。
+- insert:
+    - id: bnnstatus-ui
+      name: dsh-bnnstatus-ui
+      config: {}

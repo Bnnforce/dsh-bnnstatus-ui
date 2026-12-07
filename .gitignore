@@ -1,0 +1,30 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+*.tgz
+*.log
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# 本地调试与临时文件
+.tmp/
+tmp/
+*.bak
+*.bak-*
+*.local.*
+.env
+.env.*
+
+# 测试残留
+.test-*
+test-*.mjs
+!scripts/**/test-*.mjs
