@@ -7,6 +7,64 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-07
+
+### 修复 — 1.1.0 把「不硬编码路径」改错了，导致全盘空白
+
+**症状**（主人截图）：
+
+- 总览页「整体健康：有错误 —— 任务中心配置读不到」
+- 运行根路径：`workspace` 空白、`bot` 空白、`taskCenter` 只显示「任务中心」
+- 启用任务 **0**、钩子 **0**、诊断 **0 个可跑测试**
+
+**根因**：1.1.0 为了不硬编码 `/sdcard/DSH`，改成「从 `DSH_HOME` 猜同级目录」。
+但这两个路径**根本不在一个文件树上**：
+
+```
+DSH_HOME = /data/user/0/com.dsharnessmobile.shell/files/home/.dsh   ← 应用私有目录
+工作区    = /storage/emulated/0/DSH                                  ← 共享存储
+```
+
+猜同级必然失败 ⇒ `workspaceRoot()` 返回空串 ⇒ 所有派生路径变成相对路径
+（`join('', '任务中心')` = `'任务中心'`）⇒ 全盘空白。
+
+**修复**：改从 **profile 配置里的 `qqbotDataRoot`** 反推 —— 那是 DSH 自己加载配置用的
+同一个值，不可能与真实布局不一致：
+
+```yaml
+# ~/.dsh/profiles/web/cordis.patch.yml
+qqbotDataRoot: /storage/emulated/0/DSH/01-运行时/Bot/dshqqbot
+```
+
+推导链：
+
+```
+qqbotDataRoot  →  dirname()  →  Bot 根
+Bot 根         →  上一级      →  工作区根（分区布局下再上一级）
+```
+
+**验证**（实测）：
+
+```
+workspace  : /storage/emulated/0/DSH
+bot        : /storage/emulated/0/DSH/01-运行时/Bot
+taskCenter : /storage/emulated/0/DSH/01-运行时/Bot/任务中心
+health     : { level: "ok", issues: [] }
+任务数     : 37
+测试数     : 137
+```
+
+### 修复 — 同样的推导逻辑同步到 status-repair.js
+
+`botRoot()` / `wsRoot()` 同步改用配置反推，否则「维护」与「诊断」两个页签仍会空白。
+
+### 教训
+
+**「不硬编码」不等于「瞎猜」。** 有可靠配置源时必须读配置，
+不能靠路径形状猜测 —— 猜错的代价是从「本机可用」退化成「全本机不可用」。
+
+---
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "dsh-bnnstatus-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "状态中心：跨插件汇总任务状态、钩子健康、诊断日志（只读观测面板）",
   "type": "module",
   "main": "lib/index.js",
